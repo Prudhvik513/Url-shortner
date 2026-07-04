@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: chromadb
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ALLOW_RESET: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma-data:/chroma/chroma
+
+  gen-ai-platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gen-ai-platform
+    depends_on:
+      - chromadb
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+      # OpenAI (for Requirement Analysis Agent)
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+
+      # HuggingFace (optional if using HF Inference API)
+      HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY}
+
+      # Chroma
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      CHROMA_COLLECTION: requirement-knowledge
+
+      # Logging
+      LOGGING_LEVEL_ROOT: INFO
+
+    volumes:
+      - ./knowledge:/app/knowledge
+      - ./logs:/app/logs
+
+    restart: unless-stopped
+
+volumes:
+  chroma-data:

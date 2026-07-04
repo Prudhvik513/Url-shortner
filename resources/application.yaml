@@ -1,0 +1,131 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: URL_Shortner
+  profiles:
+    active: local  
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  ai:
+
+    # ---------- OpenAI ----------
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4.1-mini
+          temperature: 0.2
+          max-tokens: 4096
+
+    # ---------- Chroma Vector Store ----------
+    vectorstore:
+      chroma:
+        client:
+          host: ${CHROMA_HOST:localhost}
+          port: ${CHROMA_PORT:8000}
+        initialize-schema: true
+        collection-name: ${CHROMA_COLLECTION:requirement-knowledge}
+
+# ---------- HuggingFace Embedding ----------
+huggingface:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  api-key: ${HUGGINGFACE_API_KEY:}
+
+# ---------- Knowledge Base ----------
+knowledge:
+  directory: ./knowledge
+  supported-extensions:
+    - md
+    - markdown
+
+# ---------- Markdown Chunking ----------
+chunking:
+  strategy: markdown
+  chunk-size: 500
+  chunk-overlap: 50
+
+# ---------- Retrieval ----------
+retrieval:
+  top-k: 5
+  hybrid-search: true
+  vector-weight: 0.7
+  keyword-weight: 0.3
+  similarity-threshold: 0.75
+
+# ---------- Requirement Analysis ----------
+requirement:
+  context-window: 5
+  include-metadata: true
+
+# ---------- Logging ----------
+logging:
+  level:
+    root: INFO
+    org.springframework.ai: DEBUG
+    com.company.aiengineering: DEBUG
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger - %msg%n"
+
+# ---------- Management ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# ---------- Swagger ----------
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# ---------- Custom Application Properties ----------
+app:
+  prompts:
+    location: classpath:/prompts/
+
+  rag:
+    collection-name: requirement-knowledge
+    default-top-k: 5
+
+  ingestion:
+    auto-index-on-startup: false
+    knowledge-base-path: ${KNOWLEDGE_BASE_PATH:./knowledge}
+
+  retrieval:
+    enable-hybrid-search: true
+    rerank-results: true
+
+  agent:
+    requirement-analysis:
+      enabled: true
+      prompt-file: requirement-analysis.md
+
+  workflow:
+    human-approval-required: true
+
+
+agent:
+  requirement:
+    name: RequirementAnalysisAgent
+    version: v1
+    default-top-k: 5
+    max-top-k: 20
+    enable-rag: true
+    enable-hybrid-search: true
+    include-context: true
+    temperature: 0.2
+    max-output-tokens: 4096
+    
